@@ -1,0 +1,20 @@
+# Reads the tables the demo application writes. The job executor of this engine is switched off,
+# otherwise it would take away the application's timers and jobs.
+camunda.bpm:
+  job-execution:
+    enabled: false
+  database:
+    schema-update: false
+  admin-user:
+    id: demo
+    password: demo
+
+spring.datasource:
+  url: jdbc:postgresql://postgres:5432/demo
+  driver-class-name: org.postgresql.Driver
+  username: demo
+  password: demo
+
+# nothing but the web applications and the REST API is served
+spring.web.resources:
+  static-locations: NULL

@@ -1,0 +1,64 @@
+# Every BPMS is configured, and 'vanillabp.prioritized-adapters' names their order. It is not here:
+# the start scripts in the root of this repository pass it, one per BPMS, which is the one which comes first.
+quarkus:
+  http:
+    port: 8090
+  datasource:
+    # the application's own database, and the tables of Camunda 7
+    db-kind: postgresql
+    username: demo
+    password: demo
+    jdbc:
+      url: jdbc:postgresql://localhost:5432/demo
+      transactions: xa
+    # two embedded engines of the same family must not share tables: a database of its own
+    cibseven:
+      db-kind: postgresql
+      username: demo
+      password: demo
+      jdbc:
+        url: jdbc:postgresql://localhost:5432/cibseven
+        transactions: xa
+    # two embedded engines of the same family must not share tables: a database of its own
+    operaton:
+      db-kind: postgresql
+      username: demo
+      password: demo
+      jdbc:
+        url: jdbc:postgresql://localhost:5432/operaton
+        transactions: xa
+  hibernate-orm:
+    schema-management:
+      strategy: update
+  shutdown:
+    timeout: 5s
+  log:
+    console:
+      format: "%d{HH:mm:ss.SSS} %-5p %s%e%n"
+    category:
+      "demo.workflowmodule":
+        level: INFO
+vanillabp:
+  adapters:
+    camunda7:
+      name-clash-avoidance: use-prefix
+      data-source-name: default
+      dmn-feel-legacy-behavior: true
+    cibseven:
+      name-clash-avoidance: use-prefix
+      data-source-name: cibseven
+      dmn-feel-legacy-behavior: true
+      # the same model as Camunda 7: both read it the same way
+      resources-location: classpath*:processes/camunda7
+    operaton:
+      name-clash-avoidance: use-prefix
+      data-source-name: operaton
+      resources-location: classpath*:processes/camunda7
+    camunda8:
+      name-clash-avoidance: use-prefix
+      rest-address: http://localhost:8088
+      job-timeout: PT20S
+      job-lease: use
+    zenbpm:
+      name-clash-avoidance: use-prefix
+      rest-address: http://localhost:8080
